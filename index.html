@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANIMES HUB | YOUTUBE</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root { --accent: #ff2e63; --bg: #050505; --h-red: #ff0000; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); overflow: hidden; color: white; font-family: sans-serif; }
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        /* BARRA DE AVISO ADMIN (V2) */
+        #global-msg { position: fixed; top: 0; width: 100%; background: var(--h-red); color: white; text-align: center; padding: 10px; font-weight: bold; z-index: 2500; display: none; box-shadow: 0 5px 20px rgba(255,0,0,0.5); font-size: 14px; }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 10px rgba(255, 0, 0, 0.5); border-color: rgba(255, 0, 0, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(255, 0, 0, 0.9); border-color: rgba(255, 0, 0, 1); }
+            100% { box-shadow: 0 0 10px rgba(255, 0, 0, 0.5); border-color: rgba(255, 0, 0, 0.5); }
+        }
+
+        .fixed-logo {
+            position: fixed; top: 20px; left: 20px; width: 60px; height: 60px; 
+            background: rgba(0, 0, 0, 0.9); border: 3px solid var(--h-red);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            z-index: 2000; animation: pulse-red 3s infinite;
+            cursor: pointer; transition: 0.3s;
+        }
+        .fixed-logo span { font-size: 35px; font-weight: bold; color: var(--h-red); text-shadow: 0 0 10px red; }
+
+        nav { position: fixed; bottom: 25px; right: 20px; z-index: 1000; }
+        .menu-btn { 
+            background: rgba(255, 46, 99, 0.3); backdrop-filter: blur(10px); 
+            border: 1px solid var(--accent); color: white; width: 60px; height: 60px; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-size: 28px; cursor: pointer; transition: 0.4s;
+        }
+        .menu-btn:hover { background: var(--accent); box-shadow: 0 0 30px var(--accent); }
+
+        .dropdown { 
+            position: absolute; bottom: 75px; right: 0; background: rgba(10, 10, 10, 0.98); 
+            border: 1px solid var(--accent); border-radius: 15px; display: none; 
+            flex-direction: column; min-width: 220px; box-shadow: 0 -10px 40px rgba(0,0,0,0.8);
+            max-height: 400px; overflow-y: auto;
+        }
+        .dropdown.show { display: flex; }
+        .dropdown a { color: white; padding: 15px 20px; text-decoration: none; border-bottom: 1px solid #222; font-size: 15px; }
+        .dropdown a:hover { background: var(--accent); }
+
+        .social-area { display: flex; gap: 25px; justify-content: center; margin-top: 35px; }
+        .social-link { 
+            color: white; font-size: 30px; width: 65px; height: 65px; 
+            border-radius: 50%; border: 2px solid rgba(255, 0, 0, 0.3);
+            display: flex; align-items: center; justify-content: center; 
+            background: rgba(0, 0, 0, 0.5); text-decoration: none;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: pulse-red 4s infinite;
+        }
+        .social-link:hover { 
+            transform: scale(1.2) translateY(-5px); background: var(--h-red); color: black;
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.8); border-color: white;
+        }
+
+        .viewer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; display: none; background: black; }
+        iframe { width: 100%; height: 100%; border: none; background: white; }
+
+        .hero { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 2; width: 100%; }
+        .hero h1 { font-size: 4rem; margin: 0; color: white; text-shadow: 0 0 20px rgba(255, 0, 0, 0.3); font-weight: 900; }
+    </style>
+</head>
+<body>
+
+    <div id="global-msg"></div>
+    <div id="particles-js"></div>
+
+    <div class="fixed-logo" onclick="location.reload()">
+        <span>H</span>
+    </div>
+
+    <nav>
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+        <div class="dropdown" id="menu">
+            <div id="admin-links"></div>
+            <a href="javascript:void(0)" onclick="loadSite('https://tumanga.org/')">📖 Tu Manga</a>
+            <a href="javascript:void(0)" onclick="loadSite('https://mangafire.to/')">🔥 Manga Fire</a>
+            <a href="javascript:void(0)" onclick="loadSite('https://manhwa18.net/')">🔞 Manhwa 18</a>
+            <a href="javascript:void(0)" onclick="loadSite('https://www.mangaread.org/')">📚 Manga Read</a>
+            <a href="javascript:void(0)" onclick="loadSite('https://www.hentaicloud.com/')">☁️ Hentai Cloud</a>
+            <a href="javascript:void(0)" onclick="location.reload()" style="background: rgba(255,255,255,0.05);">🏠 Inicio</a>
+        </div>
+    </nav>
+
+    <div class="hero" id="hero">
+        <h1>ANIMES HUB</h1>
+        <p style="letter-spacing: 8px; opacity: 0.7; font-weight: 300; color: var(--h-red);"> REDES SOCIALES 👿</p>
+        
+        <div class="social-area">
+            <a href="https://tiktok.com/@animes.hud" target="_blank" class="social-link"><i class="fab fa-tiktok"></i></a>
+            <a href="https://youtube.com/@animeshub-xt?si=Rf7Tn6-vBSrwUcnb" target="_blank" class="social-link"><i class="fab fa-youtube"></i></a>
+        </div>
+    </div>
+
+    <div class="viewer" id="viewer">
+        <iframe id="frame" allowfullscreen sandbox="allow-forms allow-scripts allow-same-origin allow-presentation" title="Portal Visor"></iframe>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBx7RWnkBpd3XmYKgvch-nl9H1BYNAezfk",
+            authDomain: "animes-ffb05.firebaseapp.com",
+            projectId: "animes-ffb05",
+            storageBucket: "animes-ffb05.firebasestorage.app",
+            messagingSenderId: "746035750954",
+            appId: "1:746035750954:web:ece23b68d80eaa5f38fb53",
+            measurementId: "G-DDJMK0CJ6V",
+            databaseURL: "https://animes-ffb05-default-rtdb.firebaseio.com"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Escuchar Mensajes (V2)
+        db.ref('globalMsg').on('value', (snap) => {
+            const bar = document.getElementById('global-msg');
+            if(snap.val()) { bar.innerText = snap.val(); bar.style.display = 'block'; }
+            else { bar.style.display = 'none'; }
+        });
+
+        // Cargar Links del Admin
+        db.ref('links').on('value', (snap) => {
+            const container = document.getElementById('admin-links');
+            container.innerHTML = "";
+            snap.forEach(child => {
+                const link = child.val();
+                container.innerHTML += `<a href="javascript:void(0)" onclick="loadSite('${link.url}')">💎 ${link.name}</a>`;
+            });
+        });
+
+        function toggleMenu() { document.getElementById('menu').classList.toggle('show'); }
+
+        function loadSite(url) {
+            const frame = document.getElementById('frame');
+            frame.src = url;
+            document.getElementById('viewer').style.display = 'block';
+            document.getElementById('hero').style.display = 'none';
+            toggleMenu();
+        }
+
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 120 },
+                "size": { "value": 2 },
+                "move": { "speed": 0.8, "direction": "top" },
+                "color": { "value": "#ff0000" },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ff0000", "opacity": 0.1, "width": 1 }
+            }
+        });
+    </script>
+</body>
+</html>
